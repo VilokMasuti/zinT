@@ -1,0 +1,124 @@
+{
+  "pools": {
+    "lookup": { "purchased": 500, "usedByFormer": 40 },
+    "personality": { "purchased": 300, "usedByFormer": 25 },
+    "domain": { "purchased": 200, "usedByFormer": 10 },
+    "local": { "purchased": 200, "usedByFormer": 0 },
+    "lists": { "purchased": 50, "usedByFormer": 3 },
+    "tags": { "purchased": 30, "usedByFormer": 2 }
+  },
+  "members": [
+    {
+      "id": "h",
+      "name": "Harsh",
+      "email": "harsh@zintlr.com",
+      "role": "Manager",
+      "isManager": true,
+      "addedOn": "2026-07-06",
+      "credits": {
+        "lookup": { "allocated": 80, "used": 45 },
+        "personality": { "allocated": 40, "used": 20 },
+        "domain": { "allocated": 30, "used": 12 },
+        "local": { "allocated": 30, "used": 10 },
+        "lists": { "allocated": 8, "used": 3 },
+        "tags": { "allocated": 5, "used": 2 }
+      }
+    },
+    {
+      "id": "a",
+      "name": "Atharv",
+      "email": "atharv@zintlr.com",
+      "role": "Admin",
+      "isManager": false,
+      "addedOn": "2026-08-19",
+      "credits": {
+        "lookup": { "allocated": 70, "used": 30 },
+        "personality": { "allocated": 40, "used": 10 },
+        "domain": { "allocated": 30, "used": 30 },
+        "local": { "allocated": 25, "used": 5 },
+        "lists": { "allocated": 6, "used": 6 },
+        "tags": { "allocated": 4, "used": 4 }
+      }
+    },
+    {
+      "id": "j",
+      "name": "Justin",
+      "email": "justin@zintlr.com",
+      "role": "Sales",
+      "isManager": false,
+      "addedOn": "2026-09-02",
+      "credits": {
+        "lookup": { "allocated": 60, "used": 60 },
+        "personality": { "allocated": 30, "used": 30 },
+        "domain": { "allocated": 25, "used": 5 },
+        "local": { "allocated": 25, "used": 25 },
+        "lists": { "allocated": 6, "used": 2 },
+        "tags": { "allocated": 4, "used": 1 }
+      }
+    },
+    {
+      "id": "p",
+      "name": "Priya",
+      "email": "priya@zintlr.com",
+      "role": "Sales",
+      "isManager": false,
+      "addedOn": "2026-09-15",
+      "credits": {
+        "lookup": { "allocated": 60, "used": 20 },
+        "personality": { "allocated": 30, "used": 5 },
+        "domain": { "allocated": 25, "used": 8 },
+        "local": { "allocated": 25, "used": 0 },
+        "lists": { "allocated": 6, "used": 1 },
+        "tags": { "allocated": 3, "used": 0 }
+      }
+    },
+    {
+      "id": "r",
+      "name": "Rohan",
+      "email": "rohan@zintlr.com",
+      "role": "Marketing",
+      "isManager": false,
+      "addedOn": "2026-10-01",
+      "credits": {
+        "lookup": { "allocated": 50, "used": 10 },
+        "personality": { "allocated": 30, "used": 0 },
+        "domain": { "allocated": 20, "used": 0 },
+        "local": { "allocated": 20, "used": 3 },
+        "lists": { "allocated": 5, "used": 0 },
+        "tags": { "allocated": 3, "used": 1 }
+      }
+    },
+    {
+      "id": "n",
+      "name": "Neha",
+      "email": "neha@zintlr.com",
+      "role": "Sales",
+      "isManager": false,
+      "addedOn": "2026-10-20",
+      "credits": {
+        "lookup": { "allocated": 50, "used": 50 },
+        "personality": { "allocated": 30, "used": 25 },
+        "domain": { "allocated": 20, "used": 20 },
+        "local": { "allocated": 20, "used": 18 },
+        "lists": { "allocated": 5, "used": 5 },
+        "tags": { "allocated": 3, "used": 3 }
+      }
+    },
+    {
+      "id": "k",
+      "name": "Kabir",
+      "email": "kabir@zintlr.com",
+      "role": "Analyst",
+      "isManager": false,
+      "addedOn": "2026-11-11",
+      "credits": {
+        "lookup": { "allocated": 40, "used": 5 },
+        "personality": { "allocated": 20, "used": 8 },
+        "domain": { "allocated": 10, "used": 2 },
+        "local": { "allocated": 15, "used": 1 },
+        "lists": { "allocated": 4, "used": 0 },
+        "tags": { "allocated": 2, "used": 0 }
+      }
+    }
+  ]
+}
