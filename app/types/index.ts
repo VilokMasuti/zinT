@@ -1,14 +1,9 @@
 // the 6 credit types
 
 export type CreditType =
-  | "lookup"
-  | "personality"
-  | "domain"
-  | "local"
-  | "lists"
-  | "tags";
+  "lookup" | "personality" | "domain" | "local" | "lists" | "tags";
 
-// just for loop into columns
+// array version so we can .map the columns
 export const CREDIT_TYPES: CreditType[] = [
   "lookup",
   "personality",

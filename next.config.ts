@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  experimental: {
-    agentFeedback: true,
-  },
+  // hide the dark "N" dev badge, it sat on top of the sidebar
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -1,17 +1,24 @@
-
 import { create } from "zustand";
-import { buildSavePayload, getDraftKey, hasUnsavedChanges, SavedCopy, validate } from '../lib/allocation/allocation';
+import {
+  buildSavePayload,
+  getDraftKey,
+  hasUnsavedChanges,
+  SavedCopy,
+  validate,
+} from "../lib/allocation/allocation";
 import { fetchTeam } from "../lib/api/api";
-import { CREDIT_TYPES, type CreditType, type Member, type Pool } from "../types";
-
-
-
+import {
+  CREDIT_TYPES,
+  type CreditType,
+  type Member,
+  type Pool,
+} from "../types";
 
 type Status = "loading" | "error" | "ready";
 type Tab = "members" | "pending" | "other";
 
 type AllocationState = {
-  // data - what the store remembers
+  // stuff the store remembers
   status: Status;
   error: string | null;
   members: Member[];
@@ -19,14 +26,14 @@ type AllocationState = {
   allocationEnabled: boolean;
   unallocatedAccess: boolean;
   saved: SavedCopy | null;
-  drafts: Record<string, string>
+  drafts: Record<string, string>;
   cellErrors: Record<string, string>;
   teamQuery: string;
   creditQuery: string;
   activeTab: Tab;
   toast: string | null;
 
-  //functions - what the fuck this store can do with help of our  functions
+  // what the fuck this store can actually do
   load: () => Promise<void>;
 
   startEdit: (memberId: string, creditType: CreditType) => void;
@@ -56,12 +63,10 @@ type AllocationState = {
   setActiveTab: (tab: Tab) => void;
 
   closeToast: () => void;
-
-}
+};
 
 export const useAllocation = create<AllocationState>()((set, get) => ({
-
-  // this how page will look starting values
+  // starting values before the fake api answers
   status: "loading",
   error: null,
   members: [],
@@ -76,12 +81,9 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
   activeTab: "members",
   toast: null,
 
+  // actions. one job each, no god functions here baby
 
-
-  // Now functions will take over and do the work Each function has its own responsibility baby lets goo
-
-
-  // fetch the fake data
+  // grab the fake team. saved = deep copy so cancel has something to go back to
   load: async () => {
     set({ status: "loading", error: null });
     try {
@@ -95,7 +97,6 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
           pools: data.pools,
           allocationEnabled: true,
           unallocatedAccess: true,
-
         }),
       });
     } catch (error) {
@@ -106,29 +107,25 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
     }
   },
 
-
-
-  // now this function is It's all about opening, making changes, or canceling the changes. in cell  That's it, nothing else. Typical editing  things
-
-
+  // cell editing stuff: open, type, cancel. thats it
 
   startEdit: (memberId, creditType) => {
     set((state) => {
-      if (!state.allocationEnabled) return state; // table is locked
+      if (!state.allocationEnabled) return state; // switch is off, hands off the table
 
-      const member = state.members.find((m) => m.id === memberId)
+      const member = state.members.find((m) => m.id === memberId);
 
       if (!member) return state;
 
-      const credit = member.credits[creditType]
-      const left = credit.allocated - credit.used
-      const key = getDraftKey(memberId, creditType)
+      const credit = member.credits[creditType];
+      // box shows LEFT not allocated, managers think in 'how much more can he burn'
+      const left = credit.allocated - credit.used;
+      const key = getDraftKey(memberId, creditType);
 
       return {
         drafts: { ...state.drafts, [key]: String(left) },
-      }
-
-    })
+      };
+    });
   },
 
   updateDraft: (memberId, creditType, text) => {
@@ -146,29 +143,24 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
     });
   },
 
-
-
   cancelEdit: (memberId, creditType) => {
     set((state) => {
       const key = getDraftKey(memberId, creditType);
-      const newDrafts = { ...state.drafts }
+      const newDrafts = { ...state.drafts };
 
-      delete newDrafts[key]
+      delete newDrafts[key];
       const newErrors = { ...state.cellErrors };
-      delete newErrors[key]
+      delete newErrors[key];
       return { drafts: newDrafts, cellErrors: newErrors };
-    })
+    });
   },
 
-
-
-
-  // cell save: check the number. If its fine new allocated = used + left.
-  // this only changes the screen. the page save makes it final.
+  // cell save. allocated = used + left
+  // only changes the screen tho, page save is the real save
 
   saveCell: (memberId, creditType) => {
     set((state) => {
-      if (!state.pools) return state
+      if (!state.pools) return state;
 
       const key = getDraftKey(memberId, creditType);
 
@@ -178,20 +170,25 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
       const member = state.members.find((m) => m.id === memberId);
       if (!member) return state;
 
+      // same check the cell runs while typing
 
-      // Check the number. and validations
-
-      const errorMessage = validate(typedText, member, creditType, state.pools[creditType], state.members)
+      const errorMessage = validate(
+        typedText,
+        member,
+        creditType,
+        state.pools[creditType],
+        state.members,
+      );
 
       if (errorMessage !== null) {
         return {
           cellErrors: { ...state.cellErrors, [key]: errorMessage },
-        }
+        };
       }
 
-      // Copy the members, then change the copy
+      // copy first. touch state directly and zustand gets moody
 
-      const newMembers = structuredClone(state.members)
+      const newMembers = structuredClone(state.members);
 
       for (const m of newMembers) {
         if (m.id === memberId) {
@@ -201,38 +198,63 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
         }
       }
 
-      // Close the cell
+      // done, close the box
       const newDrafts = { ...state.drafts };
       delete newDrafts[key];
 
       return { members: newMembers, drafts: newDrafts };
-    })
+    });
   },
 
-
-  // row menu reset allocation- put this member back to the last page Save
-
+  // reset = put this guy back to how he was at the last page save
 
   resetMember: (memberId) => {
     const state = get();
     if (!state.allocationEnabled || !state.saved) return;
 
-    const savedMember = state.saved.members.find((m) => m.id === memberId)
-    if (!savedMember) return
+    const savedMember = state.saved.members.find((m) => m.id === memberId);
+    const member = state.members.find((m) => m.id === memberId);
+    if (!savedMember || !member || !state.pools) return;
 
-    // swap only the slected memebr others remain untouched
+    // if remove shoved his used credits into former members, pull them back out
+    const updatedPools = structuredClone(state.pools);
+
+    for (const creditType of CREDIT_TYPES) {
+      const pool = updatedPools[creditType];
+      pool.usedByFormer -=
+        savedMember.credits[creditType].used - member.credits[creditType].used;
+
+      // someone already grabbed those credits? nope. no negative unallocated on my watch
+      let othersAllocated = 0;
+      for (const m of state.members) {
+        if (m.id !== memberId)
+          othersAllocated += m.credits[creditType].allocated;
+      }
+      const unallocatedAfter =
+        pool.purchased -
+        othersAllocated -
+        savedMember.credits[creditType].allocated -
+        pool.usedByFormer;
+      if (unallocatedAfter < 0) {
+        set({
+          toast:
+            "Can't reset: those credits were already given to someone else.",
+        });
+        return;
+      }
+    }
+
+    // swap just this one member, leave everyone else alone
 
     const updateMembers = state.members.map((m) => {
       if (m.id === memberId) {
-        return structuredClone(savedMember)
+        return structuredClone(savedMember);
       } else {
-        return m
+        return m;
       }
+    });
 
-
-    })
-
-    // close any open input boxes or red errors on Harsh's row
+    // kill any open boxes or red errors on this row
 
     const updatedDrafts = { ...state.drafts };
     const updatedErrors = { ...state.cellErrors };
@@ -244,37 +266,39 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
     }
     set({
       members: updateMembers,
+      pools: updatedPools,
       drafts: updatedDrafts,
       cellErrors: updatedErrors,
     });
-
   },
 
-  // row menu remove from allocation  allocated becomes 0 in every column.
-  // credits they already used cant come back so they move to used by former members.
-
-
+  // remove = allocated goes to 0 everywhere
+  // used credits are already burned, cant unspend them, so they go to former members
 
   removeMember: (memberId) => {
     const state = get();
-    if (!state.allocationEnabled) return;
+    if (!state.allocationEnabled || !state.pools) return;
 
-    // only the slected memebr and set all 6 of his credits to 0
+    const updatedPools = structuredClone(state.pools);
+
+    // zero out all 6 columns for this member
 
     const updatedMembers = state.members.map((m) => {
       if (m.id === memberId) {
         const zeroedMember = structuredClone(m);
         for (const creditType of CREDIT_TYPES) {
+          // skip this and consumed drops and the maths starts lying
+          updatedPools[creditType].usedByFormer += m.credits[creditType].used;
           zeroedMember.credits[creditType].allocated = 0;
           zeroedMember.credits[creditType].used = 0;
         }
         return zeroedMember;
       } else {
-        return m
+        return m;
       }
-    })
+    });
 
-    // close any open input boxes or red errors on Harsh's row
+    // kill any open boxes or red errors on this row
 
     const updatedDrafts = { ...state.drafts };
     const updatedErrors = { ...state.cellErrors };
@@ -283,15 +307,14 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
       const cellKey = getDraftKey(memberId, creditType);
       delete updatedDrafts[cellKey];
       delete updatedErrors[cellKey];
-
     }
     set({
       members: updatedMembers,
+      pools: updatedPools,
       drafts: updatedDrafts,
       cellErrors: updatedErrors,
     });
   },
-
 
   toggleAllocation: () => {
     set((state) => ({ allocationEnabled: !state.allocationEnabled }));
@@ -301,7 +324,7 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
     set((state) => ({ unallocatedAccess: !state.unallocatedAccess }));
   },
 
-  // page Cancel: revert everything back to the last saved
+  // page cancel. the oops button, back to the last save
 
   discardAll: () => {
     set((state) => {
@@ -314,18 +337,17 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
         unallocatedAccess: savedCopy.unallocatedAccess,
         drafts: {},
         cellErrors: {},
-
-      }
-    })
+        toast: "Changes discarded.",
+      };
+    });
   },
 
-
-  // page save: log final data, update saved snapshot, and show toast
+  // page save. no real backend so console.log is our server lol
 
   saveAll: () => {
     set((state) => {
       if (!state.pools) return state;
-      // Block page save if any cell is still open in edit mode
+      // half typed cells? finish them first
 
       if (Object.keys(state.drafts).length > 0) {
         return { toast: "Save or cancel the open cells first." };
@@ -336,28 +358,23 @@ export const useAllocation = create<AllocationState>()((set, get) => ({
         pools: state.pools,
         allocationEnabled: state.allocationEnabled,
         unallocatedAccess: state.unallocatedAccess,
-      }
+      };
       console.log("Saved allocation:", buildSavePayload(currentSnapshot));
 
       return {
         saved: structuredClone(currentSnapshot),
         toast: "Changes saved.",
       };
-    })
+    });
   },
-
 
   setTeamQuery: (searchText) => set({ teamQuery: searchText }),
   setCreditQuery: (searchText) => set({ creditQuery: searchText }),
   setActiveTab: (tab) => set({ activeTab: tab }),
   closeToast: () => set({ toast: null }),
-
-
-
 }));
 
-
-// Returns true when anything on screen differs from the last Page Save
+// anything different from the last page save? drives the buttons and the leave warning
 export function hasChanges(state: AllocationState) {
   if (!state.pools || !state.saved) return false;
 

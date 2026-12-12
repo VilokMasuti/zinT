@@ -1,120 +1,113 @@
+import type { Credit, CreditType, Member, Pool } from "@/app/types";
 
-import type { Credit, CreditType, Member, Pool } from '@/app/types';
-
-
-// The 5 formulas
+// the 5 formulas. everything on screen comes from these, dont get creative
 // left  = allocated − used
 // consumed =  members' used + usedByFormer
 // remaining = purchased − consumed
 // unallocated = purchased − members' allocated − usedByFormer
 // usable = left + unallocated   (switch ON)   or   left   (switch OFF)
 
-
-export type Drafts = Record<string, string>
+export type Drafts = Record<string, string>;
 
 export type SavedCopy = {
   members: Member[];
-  pools: Record<CreditType, Pool>
+  pools: Record<CreditType, Pool>;
   allocationEnabled: boolean;
   unallocatedAccess: boolean;
-}
+};
 
-
+// "h:lookup". drafts live under this so they survive search hiding the row
 export function getDraftKey(memberId: string, creditType: CreditType): string {
   return `${memberId}:${creditType}`;
 }
 
-
-
+// digits only. no -5, no 2.5, no abc
 export function isWholeNumber(text: string): boolean {
   return /^\d+$/.test(text.trim());
 }
 
-
-
-
-// endResult - tells how many credits a member has left from their own share.
+// whats left from their own share
 export function getLeft(credit: Credit): number {
   return credit.allocated - credit.used;
 }
 
-
-
-
-
-
-//endResult -  tells live how many credits a member has left from their own share, including any typed-in drafts.
-export function getLiveAllocated(member: Member, creditType: CreditType, drafts: Drafts): number {
-
+// allocated, but counts what they are typing right now. this is why unallocated moves live
+export function getLiveAllocated(
+  member: Member,
+  creditType: CreditType,
+  drafts: Drafts,
+): number {
   const credit = member.credits[creditType];
 
-  const typedText = drafts[getDraftKey(member.id, creditType)]
+  const typedText = drafts[getDraftKey(member.id, creditType)];
 
   if (typedText !== undefined && isWholeNumber(typedText)) {
     return credit.used + Number(typedText);
   }
 
-  return credit.allocated
-
+  return credit.allocated;
 }
 
-
-
-
-//endResult -  tells total credits left manily unallocated, but also including any typed-in drafts.
-
-export function getUnallocated(pool: Pool, members: Member[], creditType: CreditType, drafts: Drafts): number {
-
+// whats still up for grabs. goes negative while typing too much, thats the red number
+export function getUnallocated(
+  pool: Pool,
+  members: Member[],
+  creditType: CreditType,
+  drafts: Drafts,
+): number {
   let totalGiven = 0;
 
   for (const member of members) {
-    totalGiven = totalGiven + getLiveAllocated(member, creditType, drafts)
+    totalGiven = totalGiven + getLiveAllocated(member, creditType, drafts);
   }
 
   return pool.purchased - totalGiven - pool.usedByFormer;
-
-
 }
 
-
-//endResult - tells  how many credits consumed  by members and by former members.  This is used to calculate remaining credits in the pool.
-export function getConsumed(pool: Pool, members: Member[], creditType: CreditType): number {
+// members used + former members used
+export function getConsumed(
+  pool: Pool,
+  members: Member[],
+  creditType: CreditType,
+): number {
   let totalUsed = 0;
   for (const member of members) {
-    totalUsed = totalUsed + member.credits[creditType].used
+    totalUsed = totalUsed + member.credits[creditType].used;
   }
   return totalUsed + pool.usedByFormer;
 }
 
-
-//endResult  - tells how many credits are left in the pool after subtracting what has been consumed by members and former members.
-export function getRemaining(pool: Pool, members: Member[], creditType: CreditType): number {
+// purchased minus consumed. easy
+export function getRemaining(
+  pool: Pool,
+  members: Member[],
+  creditType: CreditType,
+): number {
   return pool.purchased - getConsumed(pool, members, creditType);
 }
 
-
-
-//endResult - tells how many credits a member can use, including any unallocated credits in the pool if the switch is ON.
-export function getUsable(credits: Credit, unallocated: number, accessOn: boolean): number {
+// what they can actually spend. access off = only their own share, no freeloading
+export function getUsable(
+  credits: Credit,
+  unallocated: number,
+  accessOn: boolean,
+): number {
   const left = getLeft(credits);
   if (!accessOn) return left;
   const additional = Math.max(unallocated, 0);
   return left + additional;
 }
 
-
-
-//endResult - validates a typed-in number for a member's allocation of a credit type.  Returns null if valid, or an error message if invalid.
+// null = fine, string = the error we show
 export function validate(
   typedText: string,
   member: Member,
   creditType: CreditType,
   pool: Pool,
-  members: Member[]
+  members: Member[],
 ) {
-
   if (!isWholeNumber(typedText)) {
-    return "enter a whole number, 0 or more";
+    return "Enter a whole number, 0 or more.";
   }
 
   let othersAllocated = 0;
@@ -125,25 +118,22 @@ export function validate(
     }
   }
 
+  // room = whats left after everyone else took their cut
   const room = pool.purchased - othersAllocated - pool.usedByFormer;
   const used = member.credits[creditType].used;
   const newAllocated = used + Number(typedText);
 
-  if (newAllocated > room) return `Too many. At most ${Math.max(room - used, 0)} left here.`;
-  return null
+  if (newAllocated > room)
+    return `Too many. At most ${Math.max(room - used, 0)} left here.`;
+  return null;
 }
 
-
-
-//endResult - tells if the current allocation has changed from the saved allocation.
+// lazy deep compare. fine here, both sides come from the same clone so key order matches
 export function hasUnsavedChanges(current: SavedCopy, saved: SavedCopy) {
   return JSON.stringify(current) !== JSON.stringify(saved);
 }
 
-
-
-
-// endResult - builds a payload to send to the server for saving the current allocation.
+// what we would send to a real server. only what it needs
 export function buildSavePayload(current: SavedCopy) {
   return {
     allocationEnabled: current.allocationEnabled,

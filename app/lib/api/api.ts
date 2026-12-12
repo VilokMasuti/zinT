@@ -3,7 +3,7 @@ import type { TeamData } from "@/app/types";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// fake sever call
+// fake server. 800ms wait so you actually see the skeleton, ?fail=1 to see the error box
 
 export async function fetchTeam(): Promise<TeamData> {
   try {
@@ -15,6 +15,7 @@ export async function fetchTeam(): Promise<TeamData> {
       throw new Error("Couldn't load your team. Try again.");
     }
 
+    // clone so nobody messes with the imported json
     return structuredClone(team);
   } catch (error) {
     console.log(error);

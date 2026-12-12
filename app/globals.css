@@ -1,26 +1,102 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* figma colours. bg-brand, text-muted etc */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #5b5fe8;
+  --color-brand-hover: #4a4ed6;
+  --color-brand-soft: #eeeefb;
+  --color-brand-soft-hover: #e3e3f7;
+  --color-head: #f2f3f9;
+  --color-navy: #1d1d3b;
+  --color-navy-icon: #b9bad6;
+  --color-ink: #1f2230;
+  --color-muted: #5c6072;
+  --color-faint: #707486; /* 4.6:1, barely passes */
+  --color-line: #e5e6ee;
+  --color-line-strong: #d2d3de;
+  --color-track: #a9abbb; /* toggle when off */
+  --color-tab: #f0f1f4;
+  --color-tab-badge: #e2e3e9;
+  --color-page: #f7f7fa;
+  --color-danger: #c93a3a;
+  --color-success: #177340;
+  --color-success-soft: #e4f6eb;
+  --color-mark: #fdecb0;
+
+  /* controls, cards, floaty stuff */
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
+  --shadow-card:
+    0 1px 2px rgb(16 24 40 / 0.04), 0 4px 12px -2px rgb(16 24 40 / 0.06);
+  --shadow-pop:
+    0 4px 6px -2px rgb(16 24 40 / 0.05), 0 12px 24px -4px rgb(16 24 40 / 0.12);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  ::selection {
+    background: #dcdcfa;
+  }
+
+  /* keyboard folks only */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* @utility not a class so lg:team-grid works */
+
+/* name, email, role, added on, dots */
+@utility team-grid {
+  display: grid;
+  grid-template-columns: minmax(100px, 1.2fr) minmax(170px, 1.6fr) minmax(
+      150px,
+      1.1fr
+    ) minmax(100px, 1fr) 24px;
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 16px;
+}
+
+/* name + 6 credits + dots. min 848px so a 1024 laptop never scrolls sideways */
+@utility credit-grid {
+  --name-col: 160px;
+  display: grid;
+  grid-template-columns: var(--name-col) repeat(6, minmax(96px, 1fr)) 32px;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 12px;
+
+  @media (width < 40rem) {
+    --name-col: 120px;
+  }
+}
+
+/* name sticks while scrolling. -ml-3 pl-3 so rows dont peek through */
+@utility sticky-name {
+  @apply sticky left-0 z-10 -ml-3 self-stretch bg-inherit pl-3;
+}
+
+@utility table-head {
+  @apply bg-head text-xs font-semibold tracking-wide text-ink uppercase;
+}
+
+@utility row-line {
+  @apply border-t border-line;
+}
+
+/* numbers line up */
+@utility num {
+  font-variant-numeric: tabular-nums;
 }
