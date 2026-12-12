@@ -4,7 +4,8 @@ My submission for the Zintlr frontend intern task.
 
 - **Live:** https://zin-t.vercel.app/
 - **Repo:** https://github.com/VilokMasuti/zinT
-- **Video walkthrough:** https://drive.google.com/file/d/1NwRbaAIk1ERuka53FFl92g0pfBg9MLvj/view?usp=sharing
+- **Video walkthrough:** https://videos.recordly.dev/s/b2c7f95f9f0d9fd148b5249ca79d26b2c70e1c7729f744acbe17cac270e2e81f
+- **Video (Google Drive backup):** https://drive.google.com/file/d/1NwRbaAIk1ERuka53FFl92g0pfBg9MLvj/view?usp=sharing
 
 Best watched on a laptop; the Drive player can get stuck on phones.
 
